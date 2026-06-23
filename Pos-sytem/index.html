@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harsi POS</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand:        '#2c7be5',
+                        'brand-dark': '#1f63c4',
+                        warn:         '#ffc107',
+                        'warn-dark':  '#e0a800',
+                        success:      '#28a745',
+                        'success-dark': '#218838',
+                        info:         '#007bff',
+                        'info-dark':  '#0069d9',
+                        danger:       '#dc3545',
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased flex min-h-screen">
+
+<aside class="w-64 bg-brand text-white flex flex-col justify-between p-5 shadow-lg shrink-0">
+    <div>
+        <div class="flex items-center gap-3 px-2 py-4 mb-6 border-b border-white/10">
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-bold text-lg">H</div>
+            <div>
+                <h1 class="font-bold text-base tracking-wide">Harsi POS</h1>
+                <p class="text-[10px] text-white/60">Nidmaaka Maamulka Iibka</p>
+            </div>
+        </div>
+
+        <nav class="space-y-1.5">
+            <button id="nav-sales" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all">
+                <span>🛒</span> Sales Desk
+            </button>
+            <button id="nav-orders" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all">
+                <span>📦</span> Orders List
+            </button>
+            <button id="nav-additems" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all">
+                <span>➕</span> Add Items
+            </button>
+        </nav>
+    </div>
+
+    <div class="px-2 py-4 border-t border-white/10 text-center">
+        <p class="text-[11px] text-white/50">Gacanta ku hay rasiidhka furan:</p>
+        <div id="sidebar-invoice-num" class="text-sm font-bold bg-white/10 py-1.5 rounded-lg mt-1 text-white tracking-wider">#1001</div>
+    </div>
+</aside>
+
+<main class="flex-1 flex flex-col h-screen overflow-hidden">
+
+    <div id="sales-page" class="flex-1 flex h-full overflow-hidden">
+        
+        <section class="flex-1 flex flex-col h-full bg-slate-50 p-6 overflow-hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">🔍</span>
+                    <input id="search" type="text" placeholder="Raadi alaabta magaceeda..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand transition-all">
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <input id="cartSearchInvInput" type="number" placeholder="Invoice / Order ID" class="w-36 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand">
+                    <button id="searchCartBtn" class="px-4 py-2.5 bg-brand text-white text-sm font-semibold rounded-xl hover:bg-brand-dark transition-all shadow-sm">Load</button>
+                </div>
+                <div id="cartSearchStatus" class="text-xs font-semibold"></div>
+            </div>
+
+            <div class="categories flex gap-2 pb-3 overflow-x-auto mb-4 shrink-0">
+                <button class="cat-btn active px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">All</button>
+                <button class="cat-btn px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">Coffee</button>
+                <button class="cat-btn px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">Tea</button>
+                <button class="cat-btn px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">FastFood</button>
+                <button class="cat-btn px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">FoodCult</button>
+                <button class="cat-btn px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all">Veg</button>
+            </div>
+
+            <div id="productsGrid" class="flex-1 overflow-y-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-6">
+                </div>
+        </section>
+
+        <section class="w-[380px] bg-white border-l border-slate-200 flex flex-col h-full shrink-0 shadow-sm">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">🛒 Dambiisha Iibka</h3>
+                <button id="clearCartBtn" class="text-xs font-semibold text-danger hover:underline">Faaruji</button>
+            </div>
+
+            <div class="p-4 grid grid-cols-2 gap-2 border-b border-slate-100">
+                <button id="service-dinein" class="py-3 text-sm font-bold rounded-xl bg-success text-white shadow-sm flex items-center justify-center gap-2">🍽️ Dine In</button>
+                <button id="service-takeaway" class="py-3 text-sm font-bold rounded-xl bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center gap-2">🛍️ Takeaway</button>
+            </div>
+
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3">
+                </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-4">
+                <div class="space-y-1.5 text-xs font-semibold text-slate-500">
+                    <div class="flex justify-between"><span>Subtotal</span><span class="text-slate-800 font-bold">$<span id="cart-subtotal">0.00</span></span></div>
+                    <div class="flex justify-between"><span>VAT (0.05%)</span><span class="text-slate-800 font-bold">$<span id="cart-vat">0.00</span></span></div>
+                    <div class="flex justify-between text-base font-bold text-slate-800 pt-2 border-t border-slate-200/60"><span>Total Due</span><span class="text-brand text-lg font-extrabold">$<span id="total">0.00</span></span></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="orderBtn" class="w-full py-3.5 bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-slate-900 active:scale-[0.99] transition-all">📝 Save Order</button>
+                    <button id="payBtn" class="w-full py-3.5 bg-brand text-white font-bold text-xs rounded-xl shadow-sm hover:bg-brand-dark active:scale-[0.99] transition-all">💵 Pay Now</button>
+                </div>
+                <button id="printBtn" class="w-full py-3.5 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-emerald-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2">🖨️ Print Receipt</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="orders-page" style="display: none;" class="w-full h-full overflow-y-auto p-6 bg-slate-50">
+        <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-5 border-b border-slate-100">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 tracking-tight">Diiwaanka Dalabyada (Orders List)</h3>
+                    <p class="text-xs text-slate-500 mt-1">Halkan ka maamul, ka eeg, ama dib uga shaqee dhammaan dalabyada furan ee kumeel-gaarka ah.</p>
+                </div>
+                <button onclick="loadProducts()" class="px-4 py-2 bg-brand text-white text-xs font-bold rounded-xl hover:bg-brand-dark transition-all shadow-sm flex items-center gap-2">
+                    🔄 Dib u Cusboonaysii (Refresh)
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200/60 bg-white">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-600 font-bold text-xs bg-slate-50">
+                            <th class="p-4">OrderID</th>
+                            <th class="p-4">Product Name</th>
+                            <th class="p-4">Qty</th>
+                            <th class="p-4">Price</th>
+                            <th class="p-4">AddIns</th>
+                            <th class="p-4">AddinsPrice</th>
+                            <th class="p-4">Total</th>
+                            <th class="p-4">OrderType</th>
+                            <th class="p-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody" class="text-xs font-medium text-slate-700 divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="9" class="p-12 text-center text-slate-400 bg-slate-50/30">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <span class="text-2xl animate-pulse">📦</span>
+                                    <p class="text-xs font-semibold">Soo akhrinaya xogta Google Sheet... Fadlan sug.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="additems-page" style="display: none;" class="w-full h-full overflow-y-auto p-6 bg-slate-50">
+        <div class="max-w-xl mx-auto bg-white p-6 rounded-2xl shadow-sm border">
+            <h3 class="text-lg font-bold text-slate-800 mb-2">Maareynta Google Sheet</h3>
+            <p class="text-xs text-slate-500 mb-6">Si aad wax uga beddesho, alaab cusub ugu darto, ama aad u aragto warbixinnada iibka oo dhammaystiran, fadlan si toos ah u fur xaashida Google Sheets ee hoos ku xusan.</p>
+            
+            <a href="https://docs.google.com/spreadsheets/d/1Zt-64b18uV6_A7G7Tq7nndS0z7k_HPr7D07mO6M6V4U/edit" target="_blank" class="w-full py-3.5 bg-brand text-white font-bold text-xs rounded-xl shadow-sm hover:bg-brand-dark transition-all flex items-center justify-center gap-2">
+                📊 Open Google Sheet Database ↗
+            </a>
+        </div>
+    </div>
+
+</main>
+
+<div id="addinPopupOverlay" style="display: none !important;" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div class="p-4 border-b border-slate-100 bg-slate-50">
+            <h3 id="addinPopupTitle" class="font-bold text-slate-800 text-sm">Add-ins Available</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dooro waxyaabaha dheeriga ah ee aad rabto inaad ku darto alaabtaan.</p>
+        </div>
+
+        <div id="addinPopupList" class="flex-1 overflow-y-auto max-h-[260px] p-2 divide-y divide-slate-100">
+            </div>
+
+        <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-2 justify-end">
+            <button id="addinPopupSkip" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200/60 rounded-xl transition-all">Iska Dhaaf (Skip)</button>
+            <button id="addinPopupConfirm" class="px-5 py-2 text-xs font-bold bg-brand text-white hover:bg-brand-dark rounded-xl shadow-sm transition-all">Ku Dar (Add Selection)</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
